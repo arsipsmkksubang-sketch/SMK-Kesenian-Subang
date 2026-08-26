@@ -1,0 +1,993 @@
+<!DOCTYPE html>
+<html lang="id" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Panduan Penulisan Laporan PKL - SMK Kesenian Subang</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Tailwind Custom Configuration -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#fdf8f6',
+                            100: '#f2e8e5',
+                            200: '#e4d2cb',
+                            500: '#9e4629',
+                            600: '#84371e',
+                            700: '#692915',
+                            800: '#4e1c0d',
+                            900: '#341006'
+                        },
+                        sunda: {
+                            gold: '#c59b27',
+                            green: '#2e5a44',
+                            paper: '#faf7f2',
+                            card: '#ffffff'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 100%;
+            margin-left: auto;
+            margin-right: auto;
+            height: 250px;
+            max-height: 320px;
+        }
+        @media (min-width: 640px) {
+            .chart-container {
+                max-width: 480px;
+                height: 300px;
+            }
+        }
+        .tab-active {
+            border-bottom: 3px solid #9e4629;
+            color: #9e4629;
+            font-weight: 700;
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 5px;
+            height: 5px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background-color: #cbd5e1;
+            border-radius: 4px;
+        }
+        /* Touch optimization for mobile buttons */
+        button, input, select, label {
+            touch-action: manipulation;
+        }
+    </style>
+</head>
+<!-- Chosen Palette: Earthy Cultural Neutral (Warm Paper Background, Terracotta Brand Accent, Forest Green, Gold Accent) -->
+<!-- Application Structure Plan: 
+     - Mobile-First Optimized SPA for smooth viewing on Mobile & Desktop screens.
+     - Section Tabs: Beranda, Sistematika, Konsentrasi Seni, Checklist & Evaluasi, Format Lampiran.
+     - Interactive elements optimized for touch/tap (larger hit areas, full responsive layout, no horizontal scroll leakage).
+-->
+<!-- Visualization & Content Choices:
+     - Donut Chart (Chart.js) -> Canvas dynamic evaluation percentages.
+     - Responsive Checklists & Score Calculators tailored for mobile viewports.
+-->
+<!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+<body class="bg-sunda-paper text-slate-800 font-sans antialiased min-h-screen flex flex-col overflow-x-hidden">
+
+    <!-- HEADER / NAVIGATION BAR -->
+    <header class="bg-white border-b border-stone-200 sticky top-0 z-50 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16 sm:h-20 items-center">
+                <!-- Branding dengan Logo PNG SMKK -->
+                <div class="flex items-center space-x-2.5 sm:space-x-3">
+                    <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-lg border border-stone-200 p-1 bg-white shadow-sm flex items-center justify-center overflow-hidden flex-shrink-0">
+                        <img src="https://i.postimg.cc/5NR7fXwL/LOGO-PNG-SMKK.png" alt="Logo SMK Kesenian Subang" class="max-h-full max-w-full object-contain">
+                    </div>
+                    <div>
+                        <h1 class="text-sm sm:text-lg font-bold text-stone-900 leading-tight">SMK KESENIAN SUBANG</h1>
+                        <p class="text-[10px] sm:text-xs text-brand-600 font-medium tracking-wide">Panduan Laporan PKL • TP 2026/2027</p>
+                    </div>
+                </div>
+
+                <!-- Global Search (Desktop) -->
+                <div class="hidden md:flex flex-1 max-w-xs mx-6">
+                    <div class="relative w-full">
+                        <input type="text" id="searchInput" onkeyup="handleSearch()" placeholder="Cari petunjuk, format, margin..." class="w-full bg-stone-100 border border-stone-300 rounded-full py-1.5 pl-4 pr-10 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white transition-all">
+                        <button class="absolute right-3 top-2 text-stone-400 font-bold text-xs">🔍</button>
+                    </div>
+                </div>
+
+                <!-- Navigation Tabs (Desktop) -->
+                <nav class="hidden lg:flex space-x-6 text-sm font-medium">
+                    <button onclick="switchTab('beranda')" id="nav-beranda" class="nav-item tab-active py-2">Beranda</button>
+                    <button onclick="switchTab('sistematika')" id="nav-sistematika" class="nav-item text-stone-600 hover:text-brand-500 py-2">Sistematika & Format</button>
+                    <button onclick="switchTab('keahlian')" id="nav-keahlian" class="nav-item text-stone-600 hover:text-brand-500 py-2">Konsentrasi Seni</button>
+                    <button onclick="switchTab('tools')" id="nav-tools" class="nav-item text-stone-600 hover:text-brand-500 py-2">Checklist & Evaluasi</button>
+                    <button onclick="switchTab('lampiran')" id="nav-lampiran" class="nav-item text-stone-600 hover:text-brand-500 py-2">Format Lampiran</button>
+                </nav>
+
+                <!-- Mobile menu button -->
+                <div class="lg:hidden">
+                    <button onclick="toggleMobileMenu()" class="p-2.5 text-stone-700 hover:text-brand-600 focus:outline-none active:bg-stone-100 rounded-lg">
+                        <span class="text-2xl font-bold">☰</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Navigation Menu Dropdown -->
+        <div id="mobileMenu" class="hidden lg:hidden bg-white border-b border-stone-200 px-4 pt-3 pb-5 space-y-2 shadow-lg">
+            <div class="relative w-full mb-3">
+                <input type="text" id="mobileSearchInput" onkeyup="handleSearchMobile()" placeholder="Cari petunjuk, format, margin..." class="w-full bg-stone-100 border border-stone-300 rounded-xl py-2 px-3 text-xs focus:outline-none focus:ring-2 focus:ring-brand-500">
+            </div>
+            <div class="grid grid-cols-1 gap-1">
+                <button onclick="switchTab('beranda'); toggleMobileMenu()" class="text-left py-2.5 px-3 text-stone-800 font-bold text-sm hover:bg-brand-50 rounded-lg border-b border-stone-100">📌 Beranda & General</button>
+                <button onclick="switchTab('sistematika'); toggleMobileMenu()" class="text-left py-2.5 px-3 text-stone-800 font-bold text-sm hover:bg-brand-50 rounded-lg border-b border-stone-100">📐 Sistematika & Penulisan</button>
+                <button onclick="switchTab('keahlian'); toggleMobileMenu()" class="text-left py-2.5 px-3 text-stone-800 font-bold text-sm hover:bg-brand-50 rounded-lg border-b border-stone-100">🎭 Konsentrasi Keahlian Seni</button>
+                <button onclick="switchTab('tools'); toggleMobileMenu()" class="text-left py-2.5 px-3 text-stone-800 font-bold text-sm hover:bg-brand-50 rounded-lg border-b border-stone-100">✅ Checklist & Evaluasi</button>
+                <button onclick="switchTab('lampiran'); toggleMobileMenu()" class="text-left py-2.5 px-3 text-stone-800 font-bold text-sm hover:bg-brand-50 rounded-lg">📄 Format Lampiran & Sampul</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN CONTENT CONTAINER -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-8">
+
+        <!-- SEARCH RESULTS CONTAINER -->
+        <div id="searchResults" class="hidden mb-6 bg-amber-50 border border-amber-200 rounded-xl p-4 sm:p-6 shadow-sm">
+            <div class="flex justify-between items-center mb-3">
+                <h3 class="text-sm sm:text-base font-bold text-amber-900">Hasil Pencarian Kata Kunci</h3>
+                <button onclick="clearSearch()" class="text-xs text-stone-500 hover:text-stone-800 font-bold px-2 py-1 bg-stone-200/50 rounded">✕ Tutup</button>
+            </div>
+            <div id="searchList" class="space-y-2 text-xs sm:text-sm text-stone-700"></div>
+        </div>
+
+        <!-- TAB 1: BERANDA & OVERVIEW -->
+        <section id="tab-beranda" class="tab-content block space-y-6 sm:space-y-8">
+            <!-- Hero Banner -->
+            <div class="bg-gradient-to-r from-brand-800 to-brand-600 text-white rounded-2xl p-5 sm:p-10 shadow-lg relative overflow-hidden flex flex-col md:flex-row items-center justify-between gap-6">
+                <div class="relative z-10 max-w-2xl text-left">
+                    <span class="inline-block bg-sunda-gold text-stone-900 text-[10px] sm:text-xs font-bold px-2.5 py-1 rounded-full uppercase tracking-wider mb-2.5">Panduan Resmi PKL</span>
+                    <h2 class="text-xl sm:text-4xl font-serif font-bold tracking-tight mb-2.5">Pedoman Penyusunan Laporan PKL</h2>
+                    <p class="text-stone-100 text-xs sm:text-base leading-relaxed mb-5">
+                        Panduan untuk membimbing murid Kompetensi Keahlian Seni Pertunjukan (Seni Tari Sunda & Seni Karawitan Sunda) dalam menyusun laporan PKL yang sistematis, responsif, dan merefleksikan pengalaman nyata di industri pertunjukan.
+                    </p>
+                    <div class="flex flex-wrap gap-2.5">
+                        <button onclick="switchTab('sistematika')" class="bg-white text-brand-800 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold shadow hover:bg-stone-100 transition-all active:scale-95">Sistematika Laporan</button>
+                        <button onclick="switchTab('tools')" class="bg-brand-700 text-white border border-brand-500 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold hover:bg-brand-900 transition-all active:scale-95">Cek Checklist</button>
+                    </div>
+                </div>
+                <!-- Hero Logo display -->
+                <div class="hidden md:flex flex-shrink-0 w-40 h-40 bg-white/10 backdrop-blur border border-white/20 rounded-2xl p-4 items-center justify-center shadow-xl">
+                    <img src="https://i.postimg.cc/5NR7fXwL/LOGO-PNG-SMKK.png" alt="SMK Kesenian Subang Logo" class="max-h-full max-w-full object-contain filter drop-shadow">
+                </div>
+            </div>
+
+            <!-- Section Intro: Latar Belakang & Tujuan -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+                <div class="bg-white p-5 rounded-xl border border-stone-200 shadow-sm flex flex-col justify-between">
+                    <div>
+                        <div class="w-10 h-10 bg-brand-100 text-brand-700 rounded-lg flex items-center justify-center font-bold text-lg mb-3">🎭</div>
+                        <h3 class="font-bold text-stone-900 text-sm sm:text-base mb-1.5">Bidang Seni Pertunjukan</h3>
+                        <p class="text-xs text-stone-600 leading-relaxed">
+                            PKL memberikan pengalaman nyata langsung dalam proses penciptaan, latihan, produksi, tata suara, hingga pementasan seni pertunjukan.
+                        </p>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-stone-100 text-[11px] text-brand-600 font-semibold">
+                        Tari Sunda & Karawitan Sunda
+                    </div>
+                </div>
+
+                <div class="bg-white p-5 rounded-xl border border-stone-200 shadow-sm flex flex-col justify-between">
+                    <div>
+                        <div class="w-10 h-10 bg-amber-100 text-amber-800 rounded-lg flex items-center justify-center font-bold text-lg mb-3">📚</div>
+                        <h3 class="font-bold text-stone-900 text-sm sm:text-base mb-1.5">Bukan Sekadar Administrasi</h3>
+                        <p class="text-xs text-stone-600 leading-relaxed">
+                            Laporan PKL merupakan rekam jejak proses belajar, pengembangan kompetensi teknis, serta refleksi jujur pengalaman murid di dunia kerja.
+                        </p>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-stone-100 text-[11px] text-amber-700 font-semibold">
+                        Pengalaman Belajar Nyata
+                    </div>
+                </div>
+
+                <div class="bg-white p-5 rounded-xl border border-stone-200 shadow-sm flex flex-col justify-between sm:col-span-2 md:col-span-1">
+                    <div>
+                        <div class="w-10 h-10 bg-emerald-100 text-emerald-800 rounded-lg flex items-center justify-center font-bold text-lg mb-3">🏛️</div>
+                        <h3 class="font-bold text-stone-900 text-sm sm:text-base mb-1.5">Lingkungan Mitra PKL</h3>
+                        <p class="text-xs text-stone-600 leading-relaxed">
+                            Dapat dilaksanakan di Sanggar Seni, Event Organizer (EO), Komunitas Seni, Studio, Penyedia Jasa Pertunjukan, atau Lembaga Kebudayaan.
+                        </p>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-stone-100 text-[11px] text-emerald-700 font-semibold">
+                        Mitra Dunia Kerja
+                    </div>
+                </div>
+            </div>
+
+            <!-- Prinsip Pelaksanaan PKL Grid -->
+            <div class="bg-white p-5 sm:p-8 rounded-xl border border-stone-200 shadow-sm">
+                <div class="mb-5">
+                    <h3 class="text-lg sm:text-xl font-bold text-stone-900">7 Prinsip Utama Pelaksanaan PKL</h3>
+                    <p class="text-xs text-stone-500">Landasan etika dan sikap kerja murid SMK Kesenian Subang di tempat praktik.</p>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                    <div class="p-3.5 rounded-lg bg-stone-50 border border-stone-200">
+                        <span class="text-[10px] font-bold text-brand-600 uppercase">01. Relevansi</span>
+                        <h4 class="font-bold text-stone-800 text-xs sm:text-sm mt-0.5">Sesuai Kompetensi</h4>
+                        <p class="text-[11px] text-stone-600 mt-1">Seluruh kegiatan PKL wajib selaras dengan keahlian Seni Pertunjukan.</p>
+                    </div>
+                    <div class="p-3.5 rounded-lg bg-stone-50 border border-stone-200">
+                        <span class="text-[10px] font-bold text-brand-600 uppercase">02. Pembelajaran</span>
+                        <h4 class="font-bold text-stone-800 text-xs sm:text-sm mt-0.5">Pengalaman Baru</h4>
+                        <p class="text-[11px] text-stone-600 mt-1">Setiap tugas memberikan wawasan dan peningkatan keahlian baru.</p>
+                    </div>
+                    <div class="p-3.5 rounded-lg bg-stone-50 border border-stone-200">
+                        <span class="text-[10px] font-bold text-brand-600 uppercase">03. Profesionalitas</span>
+                        <h4 class="font-bold text-stone-800 text-xs sm:text-sm mt-0.5">Etika Kerja</h4>
+                        <p class="text-[11px] text-stone-600 mt-1">Menjaga nama baik sekolah dan tempat PKL dengan etika yang tinggi.</p>
+                    </div>
+                    <div class="p-3.5 rounded-lg bg-stone-50 border border-stone-200">
+                        <span class="text-[10px] font-bold text-brand-600 uppercase">04. Kedisiplinan</span>
+                        <h4 class="font-bold text-stone-800 text-xs sm:text-sm mt-0.5">Tepat Waktu</h4>
+                        <p class="text-[11px] text-stone-600 mt-1">Mematuhi tata tertib, aturan jam kerja, dan jadwal latihan.</p>
+                    </div>
+                    <div class="p-3.5 rounded-lg bg-stone-50 border border-stone-200">
+                        <span class="text-[10px] font-bold text-brand-600 uppercase">05. Tanggung Jawab</span>
+                        <h4 class="font-bold text-stone-800 text-xs sm:text-sm mt-0.5">Komitmen Tugas</h4>
+                        <p class="text-[11px] text-stone-600 mt-1">Menuntaskan setiap peran dan karya pertunjukan secara maksimal.</p>
+                    </div>
+                    <div class="p-3.5 rounded-lg bg-stone-50 border border-stone-200">
+                        <span class="text-[10px] font-bold text-brand-600 uppercase">06. Keselamatan K3</span>
+                        <h4 class="font-bold text-stone-800 text-xs sm:text-sm mt-0.5">Keamanan Diri & Alat</h4>
+                        <p class="text-[11px] text-stone-600 mt-1">Memperhatikan keselamatan kerja serta pemeliharaan alat/waditra.</p>
+                    </div>
+                    <div class="p-3.5 rounded-lg bg-stone-50 border border-stone-200 sm:col-span-2">
+                        <span class="text-[10px] font-bold text-sunda-gold uppercase">07. Pelestarian Budaya</span>
+                        <h4 class="font-bold text-stone-800 text-xs sm:text-sm mt-0.5">Seni & Kebudayaan Sunda</h4>
+                        <p class="text-[11px] text-stone-600 mt-1">Menjunjung nilai-nilai kearifan lokal Sunda dalam setiap penciptaan dan pementasan seni pertunjukan.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Visualization Section: Valuation Criteria Chart & Explanations -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+                <div class="lg:col-span-5 bg-white p-5 rounded-xl border border-stone-200 shadow-sm flex flex-col items-center">
+                    <h3 class="text-sm sm:text-base font-bold text-stone-900 mb-1">Komponen Evaluasi Penilaian PKL</h3>
+                    <p class="text-[11px] text-stone-500 mb-3 text-center">Proporsi penilaian komprehensif laporan dan praktik.</p>
+                    <div class="chart-container">
+                        <canvas id="evaluationChart"></canvas>
+                    </div>
+                </div>
+                <div class="lg:col-span-7 bg-white p-5 rounded-xl border border-stone-200 shadow-sm space-y-3 sm:space-y-4">
+                    <h3 class="text-base sm:text-lg font-bold text-stone-900">Persyaratan Kelulusan Laporan</h3>
+                    <p class="text-xs sm:text-sm text-stone-600">
+                        Setiap murid dinyatakan LULUS dalam penyusunan laporan PKL apabila memenuhi standar kelayakan berikut:
+                    </p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+                        <div class="flex items-start space-x-2 bg-stone-50 p-2.5 rounded-lg border border-stone-200">
+                            <span class="text-emerald-600 font-bold">✔</span>
+                            <span><strong>Kelengkapan Bagian:</strong> Seluruh bagian isi (BAB I - V) & lampiran lengkap.</span>
+                        </div>
+                        <div class="flex items-start space-x-2 bg-stone-50 p-2.5 rounded-lg border border-stone-200">
+                            <span class="text-emerald-600 font-bold">✔</span>
+                            <span><strong>Jurnal Terisi:</strong> Jurnal harian terisi rutin dan diparaf pembimbing.</span>
+                        </div>
+                        <div class="flex items-start space-x-2 bg-stone-50 p-2.5 rounded-lg border border-stone-200">
+                            <span class="text-emerald-600 font-bold">✔</span>
+                            <span><strong>Dokumentasi Valid:</strong> Foto kegiatan riil lengkap dengan caption jelas.</span>
+                        </div>
+                        <div class="flex items-start space-x-2 bg-stone-50 p-2.5 rounded-lg border border-stone-200">
+                            <span class="text-emerald-600 font-bold">✔</span>
+                            <span><strong>Bimbingan Rutin:</strong> Mengikuti bimbingan laporan dan revisi guru.</span>
+                        </div>
+                        <div class="flex items-start space-x-2 bg-stone-50 p-2.5 rounded-lg border border-stone-200">
+                            <span class="text-emerald-600 font-bold">✔</span>
+                            <span><strong>Pengesahan Resmi:</strong> Mendapat TTD Pembimbing Mitra & Kepala Sekolah.</span>
+                        </div>
+                        <div class="flex items-start space-x-2 bg-stone-50 p-2.5 rounded-lg border border-stone-200">
+                            <span class="text-emerald-600 font-bold">✔</span>
+                            <span><strong>Bebas Plagiasi:</strong> Mengisi Surat Pernyataan Keaslian Dokumen.</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 2: SISTEMATIKA & FORMAT PENULISAN -->
+        <section id="tab-sistematika" class="tab-content hidden space-y-6 sm:space-y-8">
+            <div class="bg-white p-5 rounded-xl border border-stone-200 shadow-sm">
+                <h2 class="text-lg sm:text-xl font-bold text-stone-900 mb-1">Sistematika Penulisan & Ketentuan Format</h2>
+                <p class="text-xs sm:text-sm text-stone-500">Panduan standar penyusunan tata letak, margin, dan isi per Bab laporan PKL.</p>
+            </div>
+
+            <!-- Ketentuan Format Fisik Grid -->
+            <div class="bg-stone-900 text-white p-5 rounded-xl shadow-md">
+                <h3 class="text-sm sm:text-base font-bold text-sunda-gold mb-3 flex items-center">
+                    <span class="mr-2">📏</span> Ketentuan Layout Penulisan Standard (A4)
+                </h3>
+                <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2.5 text-center">
+                    <div class="bg-stone-800 p-2.5 rounded-lg border border-stone-700">
+                        <span class="text-[10px] text-stone-400 block">Ukuran Kertas</span>
+                        <span class="font-bold text-xs sm:text-sm text-stone-100">A4 (210x297mm)</span>
+                    </div>
+                    <div class="bg-stone-800 p-2.5 rounded-lg border border-stone-700">
+                        <span class="text-[10px] text-stone-400 block">Jenis Font</span>
+                        <span class="font-bold text-xs sm:text-sm text-stone-100">Times New Roman</span>
+                    </div>
+                    <div class="bg-stone-800 p-2.5 rounded-lg border border-stone-700">
+                        <span class="text-[10px] text-stone-400 block">Ukuran Font Isi</span>
+                        <span class="font-bold text-xs sm:text-sm text-stone-100">12 pt</span>
+                    </div>
+                    <div class="bg-stone-800 p-2.5 rounded-lg border border-stone-700">
+                        <span class="text-[10px] text-stone-400 block">Spasi (Line)</span>
+                        <span class="font-bold text-xs sm:text-sm text-stone-100">1,5 Spasi</span>
+                    </div>
+                    <div class="bg-stone-800 p-2.5 rounded-lg border border-stone-700">
+                        <span class="text-[10px] text-stone-400 block">Margin (K-A-B-Kn)</span>
+                        <span class="font-bold text-xs sm:text-sm text-stone-100">4-3-3-3 cm</span>
+                    </div>
+                    <div class="bg-stone-800 p-2.5 rounded-lg border border-stone-700">
+                        <span class="text-[10px] text-stone-400 block">Perataan Paragraf</span>
+                        <span class="font-bold text-xs sm:text-sm text-stone-100">Justify (Rata)</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Dynamic Accordion BAB Penulisan -->
+            <div class="bg-white rounded-xl border border-stone-200 shadow-sm overflow-hidden">
+                <div class="p-4 sm:p-6 border-b border-stone-200">
+                    <h3 class="text-base sm:text-lg font-bold text-stone-900">Rincian Panduan Setiap Bab Laporan</h3>
+                    <p class="text-xs text-stone-500">Klik bab di bawah ini untuk membuka petunjuk detail.</p>
+                </div>
+
+                <div class="divide-y divide-stone-200">
+                    <div class="p-4 sm:p-5 hover:bg-stone-50 transition-colors">
+                        <button onclick="toggleAccordion('acc-awal')" class="w-full flex justify-between items-center text-left font-bold text-stone-900 text-sm sm:text-base py-1">
+                            <span>Bagian Awal (Sampul s.d. Daftar Isi)</span>
+                            <span id="icon-acc-awal" class="text-brand-600 font-bold text-lg ml-2">+</span>
+                        </button>
+                        <div id="acc-awal" class="hidden mt-3 space-y-2 text-xs sm:text-sm text-stone-600 pl-3 sm:pl-4 border-l-2 border-brand-500">
+                            <p><strong>• Sampul & Halaman Judul:</strong> Memuat Judul Kegiatan Spesifik, Identitas Penulis (Nama, NIS/NISN, Kelas, Konsentrasi Keahlian), dan Identitas SMK Kesenian Subang TP 2026/2027.</p>
+                            <p><strong>• Lembar Pengesahan:</strong> Ditandatangani Pembimbing Dunia Kerja, Guru Pembimbing, dan Kepala Sekolah (Efi Nurdin Oktafian, S.E.).</p>
+                            <p><strong>• Surat Pernyataan Keaslian:</strong> Pernyataan bebas plagiasi bertanda tangan murid.</p>
+                            <p><strong>• Kata Pengantar, Daftar Isi, Daftar Gambar/Tabel.</strong></p>
+                        </div>
+                    </div>
+
+                    <div class="p-4 sm:p-5 hover:bg-stone-50 transition-colors">
+                        <button onclick="toggleAccordion('acc-bab1')" class="w-full flex justify-between items-center text-left font-bold text-stone-900 text-sm sm:text-base py-1">
+                            <span>BAB I: PENDAHULUAN</span>
+                            <span id="icon-acc-bab1" class="text-brand-600 font-bold text-lg ml-2">+</span>
+                        </button>
+                        <div id="acc-bab1" class="hidden mt-3 space-y-2 text-xs sm:text-sm text-stone-600 pl-3 sm:pl-4 border-l-2 border-brand-500">
+                            <p><strong>A. Latar Belakang:</strong> Menjelaskan urgensi PKL, keterkaitan dunia kerja seni pertunjukan dengan pembelajaran SMK Kesenian Subang.</p>
+                            <p><strong>B. Tujuan PKL:</strong> Tujuan spesifik penguasaan teknis seni & etika kerja.</p>
+                            <p><strong>C. Manfaat PKL:</strong> Manfaat bagi Murid, Sekolah, dan Dunia Kerja/Mitra PKL.</p>
+                            <p><strong>D. Waktu & Tempat Pelaksanaan:</strong> Nama Mitra, Alamat, Durasi Waktu, dan Bidang Kegiatan Mitra.</p>
+                        </div>
+                    </div>
+
+                    <div class="p-4 sm:p-5 hover:bg-stone-50 transition-colors">
+                        <button onclick="toggleAccordion('acc-bab2')" class="w-full flex justify-between items-center text-left font-bold text-stone-900 text-sm sm:text-base py-1">
+                            <span>BAB II: GAMBARAN UMUM TEMPAT PKL</span>
+                            <span id="icon-acc-bab2" class="text-brand-600 font-bold text-lg ml-2">+</span>
+                        </button>
+                        <div id="acc-bab2" class="hidden mt-3 space-y-2 text-xs sm:text-sm text-stone-600 pl-3 sm:pl-4 border-l-2 border-brand-500">
+                            <p><strong>• Profil & Sejarah:</strong> Berdirinya sanggar/mitra dan sejarah singkatnya.</p>
+                            <p><strong>• Visi & Misi:</strong> Visi misi sanggar atau institusi mitra.</p>
+                            <p><strong>• Struktur Organisasi & Bidang Kegiatan:</strong> Bagan pimpinan/pengelola serta jenis layanan/pertunjukan seni yang dikelola.</p>
+                            <p><strong>• Sarana, Prasarana & Sistem Kerja:</strong> Fasilitas alat/waditra, panggung, studio, serta sistem shift/latihan kerja.</p>
+                        </div>
+                    </div>
+
+                    <div class="p-4 sm:p-5 hover:bg-stone-50 transition-colors">
+                        <button onclick="toggleAccordion('acc-bab3')" class="w-full flex justify-between items-center text-left font-bold text-stone-900 text-sm sm:text-base py-1">
+                            <span>BAB III: PELAKSANAAN PKL</span>
+                            <span id="icon-acc-bab3" class="text-brand-600 font-bold text-lg ml-2">+</span>
+                        </button>
+                        <div id="acc-bab3" class="hidden mt-3 space-y-2.5 text-xs sm:text-sm text-stone-600 pl-3 sm:pl-4 border-l-2 border-brand-500">
+                            <p><strong>• Jadwal Kegiatan:</strong> Matriks ringkas jadwal berdasarkan jurnal harian.</p>
+                            <p><strong>• Uraian Kegiatan Rinci:</strong> Menjawab 7 pertanyaan utama (Apa, Kapan, Siapa Pembimbing, Proses, Alat/Perlengkapan, Kompetensi dilatih, Hasil diperoleh).</p>
+                            <p><strong>• Kendala & Upaya Solusi:</strong> Menuliskan permasalahan nyata menggunakan pola wajib:</p>
+                            <div class="bg-amber-50 p-2.5 rounded-lg border border-amber-200 text-amber-900 font-semibold text-center text-[11px] sm:text-xs">
+                                Kendala ➔ Penyebab ➔ Upaya Penyelesaian ➔ Hasil
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="p-4 sm:p-5 hover:bg-stone-50 transition-colors">
+                        <button onclick="toggleAccordion('acc-bab4')" class="w-full flex justify-between items-center text-left font-bold text-stone-900 text-sm sm:text-base py-1">
+                            <span>BAB IV: HASIL, PEMBAHASAN & REFLEKSI</span>
+                            <span id="icon-acc-bab4" class="text-brand-600 font-bold text-lg ml-2">+</span>
+                        </button>
+                        <div id="acc-bab4" class="hidden mt-3 space-y-2.5 text-xs sm:text-sm text-stone-600 pl-3 sm:pl-4 border-l-2 border-brand-500">
+                            <p><strong>• Pembahasan Kompetensi:</strong> Peningkatan teknis wiraga/tabuhan & kesesuaian materi sekolah dengan praktik lapangan.</p>
+                            <p><strong>• 7 Poin Refleksi Diri Murid (WAJIB):</strong></p>
+                            <ol class="list-decimal pl-4 space-y-1 text-[11px] sm:text-xs text-stone-700">
+                                <li>Apa keterampilan baru yang saya peroleh?</li>
+                                <li>Apa pengalaman paling berharga selama PKL?</li>
+                                <li>Apa kesulitan terbesar yang saya hadapi?</li>
+                                <li>Bagaimana saya mengatasi kesulitan tersebut?</li>
+                                <li>Sikap kerja apa yang berkembang dalam diri saya?</li>
+                                <li>Kompetensi apa yang masih perlu saya tingkatkan?</li>
+                                <li>Bagaimana pengalaman PKL memengaruhi rencana saya setelah lulus?</li>
+                            </ol>
+                        </div>
+                    </div>
+
+                    <div class="p-4 sm:p-5 hover:bg-stone-50 transition-colors">
+                        <button onclick="toggleAccordion('acc-bab5')" class="w-full flex justify-between items-center text-left font-bold text-stone-900 text-sm sm:text-base py-1">
+                            <span>BAB V: PENUTUP & BAGIAN AKHIR</span>
+                            <span id="icon-acc-bab5" class="text-brand-600 font-bold text-lg ml-2">+</span>
+                        </button>
+                        <div id="acc-bab5" class="hidden mt-3 space-y-2 text-xs sm:text-sm text-stone-600 pl-3 sm:pl-4 border-l-2 border-brand-500">
+                            <p><strong>• Kesimpulan:</strong> Rangkuman komprehensif atas ketercapaian tujuan PKL.</p>
+                            <p><strong>• Saran Khusus:</strong> Ditujukan untuk Sekolah, Tempat PKL/Mitra, dan Adik Kelas.</p>
+                            <p><strong>• Bagian Akhir:</strong> Daftar Pustaka dan Lampiran-Lampiran lengkap (Jurnal harian terparaf, foto dokumentasi ber-caption, lembar bimbingan, penilaian).</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 3: KONSENTRASI KEAHLIAN SENI -->
+        <section id="tab-keahlian" class="tab-content hidden space-y-6 sm:space-y-8">
+            <div class="bg-white p-5 rounded-xl border border-stone-200 shadow-sm">
+                <h2 class="text-lg sm:text-xl font-bold text-stone-900 mb-1">Kompetensi Keahlian Seni Pertunjukan</h2>
+                <p class="text-xs sm:text-sm text-stone-500">Panduan khusus pengungkapan kompetensi teknis berdasarkan konsentrasi keahlian murid.</p>
+            </div>
+
+            <!-- Toggle Buttons Tari vs Karawitan -->
+            <div class="flex justify-center space-x-2 sm:space-x-4">
+                <button onclick="switchSeniTab('tari')" id="btn-seni-tari" class="px-4 sm:px-6 py-2.5 sm:py-3 rounded-xl font-bold text-xs sm:text-sm bg-brand-600 text-white shadow-md transition-all">
+                    💃 Seni Tari Sunda
+                </button>
+                <button onclick="switchSeniTab('karawitan')" id="btn-seni-karawitan" class="px-4 sm:px-6 py-2.5 sm:py-3 rounded-xl font-bold text-xs sm:text-sm bg-stone-100 text-stone-700 border border-stone-300 hover:bg-stone-200 transition-all">
+                    🎵 Seni Karawitan Sunda
+                </button>
+            </div>
+
+            <!-- Content Tari Sunda -->
+            <div id="seni-tari" class="space-y-4 sm:space-y-6">
+                <div class="bg-gradient-to-br from-amber-900 to-brand-800 text-white p-5 rounded-xl shadow-sm">
+                    <h3 class="text-base sm:text-lg font-bold text-sunda-gold mb-1.5">Konsentrasi Keahlian: Seni Tari Sunda</h3>
+                    <p class="text-xs text-stone-200 leading-relaxed">
+                        Dalam BAB III & IV laporan, murid konsentrasi Seni Tari Sunda harus menguraikan secara komprehensif pengalaman teknis dan estetik tari Sunda.
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
+                    <div class="bg-white p-5 rounded-xl border border-stone-200 shadow-sm">
+                        <h4 class="font-bold text-brand-700 text-sm sm:text-base mb-2.5 border-b pb-2">Elemen Utama Seni Tari</h4>
+                        <ul class="space-y-2 text-xs sm:text-sm text-stone-700">
+                            <li class="flex items-start"><span class="mr-2 text-brand-500">•</span> <span><strong>Teknik Gerak Tari:</strong> Penguasaan ragam gerak pokok dan khusus Sunda.</span></li>
+                            <li class="flex items-start"><span class="mr-2 text-brand-500">•</span> <span><strong>Wiraga, Wirama, Wirasa:</strong> Ketepatan bentuk fisik, ritme iringan lagu, dan penghayatan karakter tari.</span></li>
+                            <li class="flex items-start"><span class="mr-2 text-brand-500">•</span> <span><strong>Pola Lantai & Koreografi:</strong> Hafalan perpindahan posisi stage dan struktur karya.</span></li>
+                            <li class="flex items-start"><span class="mr-2 text-brand-500">•</span> <span><strong>Latihan Kelompok:</strong> Keharmonisan gerak rampak bersama sesama penari.</span></li>
+                        </ul>
+                    </div>
+
+                    <div class="bg-white p-5 rounded-xl border border-stone-200 shadow-sm">
+                        <h4 class="font-bold text-brand-700 text-sm sm:text-base mb-2.5 border-b pb-2">Produksi & Manajemen Pertunjukan</h4>
+                        <ul class="space-y-2 text-xs sm:text-sm text-stone-700">
+                            <li class="flex items-start"><span class="mr-2 text-brand-500">•</span> <span><strong>Tata Rias & Busana:</strong> Keterampilan merias wajah panggung dan pemasangan kostum tari Sunda.</span></li>
+                            <li class="flex items-start"><span class="mr-2 text-brand-500">•</span> <span><strong>Persiapan & Pementasan:</strong> Kehadiran gladi bersih, adaptasi stage, dan kedisiplinan pentas.</span></li>
+                            <li class="flex items-start"><span class="mr-2 text-brand-500">•</span> <span><strong>Dokumentasi Kegiatan:</strong> Pengelolaan arsip foto/video proses pementasan sanggar.</span></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Content Karawitan Sunda -->
+            <div id="seni-karawitan" class="hidden space-y-4 sm:space-y-6">
+                <div class="bg-gradient-to-br from-emerald-900 to-sunda-green text-white p-5 rounded-xl shadow-sm">
+                    <h3 class="text-base sm:text-lg font-bold text-sunda-gold mb-1.5">Konsentrasi Keahlian: Seni Karawitan Sunda</h3>
+                    <p class="text-xs text-stone-200 leading-relaxed">
+                        Dalam BAB III & IV laporan, murid konsentrasi Seni Karawitan Sunda wajib menguraikan teknis waditra, intonasi, struktur lagu Sunda, serta tata penataan suara.
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
+                    <div class="bg-white p-5 rounded-xl border border-stone-200 shadow-sm">
+                        <h4 class="font-bold text-emerald-800 text-sm sm:text-base mb-2.5 border-b pb-2">Elemen Teknis Waditra & Musikal</h4>
+                        <ul class="space-y-2 text-xs sm:text-sm text-stone-700">
+                            <li class="flex items-start"><span class="mr-2 text-emerald-600">•</span> <span><strong>Pengenalan Waditra:</strong> Penguasaan waditra (Kendang, Siter, Suling, Bonang, Rebab, Gamelan).</span></li>
+                            <li class="flex items-start"><span class="mr-2 text-emerald-600">•</span> <span><strong>Pola Tabuhan & Dinamika:</strong> Penguasaan patet, tempo, dinamika keras-lembut tabuhan.</span></li>
+                            <li class="flex items-start"><span class="mr-2 text-emerald-600">•</span> <span><strong>Struktur Lagu Sunda:</strong> Pemahaman urutan sekar, rancag, gending, dan intonasi laras.</span></li>
+                            <li class="flex items-start"><span class="mr-2 text-emerald-600">•</span> <span><strong>Koordinasi Antarpemain:</strong> Keharmonisan tabuhan dalam kelompok ensambel karawitan.</span></li>
+                        </ul>
+                    </div>
+
+                    <div class="bg-white p-5 rounded-xl border border-stone-200 shadow-sm">
+                        <h4 class="font-bold text-emerald-800 text-sm sm:text-base mb-2.5 border-b pb-2">Peralatan, Sound System & Perawatan</h4>
+                        <ul class="space-y-2 text-xs sm:text-sm text-stone-700">
+                            <li class="flex items-start"><span class="mr-2 text-emerald-600">•</span> <span><strong>Tata Suara (Sound System):</strong> Peletakan mic waditra, mixing audio pertunjukan karawitan.</span></li>
+                            <li class="flex items-start"><span class="mr-2 text-emerald-600">•</span> <span><strong>Pemeliharaan Waditra:</strong> Perawatan fisik instrumen, penyetelan nada (tunning), dan penataan instrumen.</span></li>
+                            <li class="flex items-start"><span class="mr-2 text-emerald-600">•</span> <span><strong>Pementasan & Iringan:</strong> Pengalaman mengiringi tarian, acara adat, atau konser karawitan.</span></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Shared Pendukung -->
+            <div class="bg-stone-50 p-5 rounded-xl border border-stone-200">
+                <h4 class="font-bold text-stone-900 text-sm sm:text-base mb-3">Kompetensi Pendukung (Berlaku Semua Konsentrasi)</h4>
+                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-2.5 text-xs text-stone-700">
+                    <div class="bg-white p-3 rounded-lg border border-stone-200 font-medium">🤝 Komunikasi & Kerja Sama Tim</div>
+                    <div class="bg-white p-3 rounded-lg border border-stone-200 font-medium">📋 Administrasi & Event Management</div>
+                    <div class="bg-white p-3 rounded-lg border border-stone-200 font-medium">⏰ Pengelolaan Waktu Latihan</div>
+                    <div class="bg-white p-3 rounded-lg border border-stone-200 font-medium">💡 Penyelesaian Masalah Panggung</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 4: INTERACTIVE STUDENT TOOLS -->
+        <section id="tab-tools" class="tab-content hidden space-y-6 sm:space-y-8">
+            <div class="bg-white p-5 rounded-xl border border-stone-200 shadow-sm">
+                <h2 class="text-lg sm:text-xl font-bold text-stone-900 mb-1">Instrumen Mandiri Interaktif Murid</h2>
+                <p class="text-xs sm:text-sm text-stone-500">Gunakan perangkat checklist dan kalkulator penilaian di bawah ini untuk menguji kesiapan laporan sebelum dikumpulkan.</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Checklist Kelengkapan Laporan -->
+                <div class="lg:col-span-7 bg-white p-5 rounded-xl border border-stone-200 shadow-sm space-y-4">
+                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 border-b pb-3">
+                        <div>
+                            <h3 class="font-bold text-stone-900 text-sm sm:text-base">Checklist Mandiri Kelengkapan Laporan</h3>
+                            <p class="text-[11px] text-stone-500">Centang komponen yang telah kamu selesaikan dalam draft laporan.</p>
+                        </div>
+                        <span id="checklist-progress" class="bg-brand-100 text-brand-800 font-bold text-[11px] sm:text-xs px-3 py-1 rounded-full self-start sm:self-auto">0/16 (0%)</span>
+                    </div>
+
+                    <!-- Dynamic Checklist Items -->
+                    <div class="space-y-1.5 text-xs text-stone-700 max-h-80 overflow-y-auto pr-1 custom-scrollbar" id="checklist-container">
+                        <!-- Loaded dynamically via JS -->
+                    </div>
+                </div>
+
+                <!-- Score Simulation Calculator -->
+                <div class="lg:col-span-5 bg-stone-900 text-white p-5 rounded-xl shadow-md space-y-4 flex flex-col justify-between">
+                    <div>
+                        <h3 class="font-bold text-sunda-gold text-sm sm:text-base mb-1">Simulasi Penilaian Mandiri</h3>
+                        <p class="text-[11px] text-stone-400 mb-4">Estimasi nilai laporan berdasarkan indikator kriteria penilaian sekolah.</p>
+
+                        <div class="space-y-3 text-xs">
+                            <div>
+                                <label class="flex justify-between mb-1">
+                                    <span>Kedalaman Isi & Keaslian Laporan (35%)</span>
+                                    <span id="val-isi" class="font-bold text-sunda-gold">85</span>
+                                </label>
+                                <input type="range" min="60" max="100" value="85" id="range-isi" oninput="updateScoreCalc()" class="w-full accent-brand-500 h-2 bg-stone-700 rounded-lg cursor-pointer">
+                            </div>
+
+                            <div>
+                                <label class="flex justify-between mb-1">
+                                    <span>Sistematika & Kerapian Format (25%)</span>
+                                    <span id="val-sistematika" class="font-bold text-sunda-gold">80</span>
+                                </label>
+                                <input type="range" min="60" max="100" value="80" id="range-sistematika" oninput="updateScoreCalc()" class="w-full accent-brand-500 h-2 bg-stone-700 rounded-lg cursor-pointer">
+                            </div>
+
+                            <div>
+                                <label class="flex justify-between mb-1">
+                                    <span>Kelengkapan Jurnal & Foto (20%)</span>
+                                    <span id="val-jurnal" class="font-bold text-sunda-gold">90</span>
+                                </label>
+                                <input type="range" min="60" max="100" value="90" id="range-jurnal" oninput="updateScoreCalc()" class="w-full accent-brand-500 h-2 bg-stone-700 rounded-lg cursor-pointer">
+                            </div>
+
+                            <div>
+                                <label class="flex justify-between mb-1">
+                                    <span>Kedalaman 7 Poin Refleksi (20%)</span>
+                                    <span id="val-refleksi" class="font-bold text-sunda-gold">85</span>
+                                </label>
+                                <input type="range" min="60" max="100" value="85" id="range-refleksi" oninput="updateScoreCalc()" class="w-full accent-brand-500 h-2 bg-stone-700 rounded-lg cursor-pointer">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Score Result Box -->
+                    <div class="bg-stone-800 p-3.5 rounded-lg border border-stone-700 text-center mt-3">
+                        <span class="text-[10px] text-stone-400 block mb-0.5">Prediksi Nilai Akhir Laporan</span>
+                        <span id="final-score" class="text-2xl sm:text-3xl font-bold text-white">85.0</span>
+                        <span id="score-status" class="block text-[11px] font-semibold text-emerald-400 mt-1">Sangat Baik (LULUS)</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 5: FORMAT LAMPIRAN & TEMPLATE PREVIEW -->
+        <section id="tab-lampiran" class="tab-content hidden space-y-6 sm:space-y-8">
+            <div class="bg-white p-5 rounded-xl border border-stone-200 shadow-sm flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+                <div>
+                    <h2 class="text-lg sm:text-xl font-bold text-stone-900 mb-1">Pratinjau Format Lampiran Resmi</h2>
+                    <p class="text-xs sm:text-sm text-stone-500">Salin format standar untuk Sampul, Lembar Pengesahan, Jurnal, dan Bimbingan.</p>
+                </div>
+                <div>
+                    <button onclick="copyCurrentTemplate()" class="bg-brand-600 text-white px-3.5 py-2 rounded-lg text-xs font-bold hover:bg-brand-700 transition-all active:scale-95 shadow">
+                        📋 Salin Teks Format
+                    </button>
+                </div>
+            </div>
+
+            <!-- Template Selector Buttons -->
+            <div class="flex flex-wrap gap-2">
+                <button onclick="selectTemplate('sampul')" id="tmpl-btn-sampul" class="tmpl-btn px-3 py-2 rounded-lg text-xs font-bold bg-brand-600 text-white">Format Sampul (Cover)</button>
+                <button onclick="selectTemplate('pengesahan')" id="tmpl-btn-pengesahan" class="tmpl-btn px-3 py-2 rounded-lg text-xs font-bold bg-white text-stone-700 border border-stone-300">Lembar Pengesahan</button>
+                <button onclick="selectTemplate('jurnal')" id="tmpl-btn-jurnal" class="tmpl-btn px-3 py-2 rounded-lg text-xs font-bold bg-white text-stone-700 border border-stone-300">Format Jurnal Harian</button>
+                <button onclick="selectTemplate('bimbingan')" id="tmpl-btn-bimbingan" class="tmpl-btn px-3 py-2 rounded-lg text-xs font-bold bg-white text-stone-700 border border-stone-300">Lembar Bimbingan</button>
+            </div>
+
+            <!-- Template Preview Box -->
+            <div class="bg-stone-900 text-stone-100 p-4 sm:p-6 rounded-xl shadow-inner font-mono text-[11px] sm:text-xs overflow-x-auto relative">
+                <pre id="templateDisplay" class="whitespace-pre leading-relaxed"></pre>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-white border-t border-stone-200 mt-8 py-6">
+        <div class="max-w-7xl mx-auto px-4 text-center space-y-2">
+            <div class="flex justify-center items-center space-x-2">
+                <img src="https://i.postimg.cc/5NR7fXwL/LOGO-PNG-SMKK.png" alt="Logo SMK Kesenian Subang" class="w-6 h-6 object-contain">
+                <span class="text-xs sm:text-sm font-bold text-stone-900 tracking-wide">SMK KESENIAN SUBANG • SENI PERTUNJUKAN</span>
+            </div>
+            <p class="text-[11px] text-stone-500">Seni Tari Sunda • Seni Karawitan Sunda • Tahun Pelajaran 2026/2027</p>
+            <p class="text-[10px] font-semibold text-brand-600 tracking-widest uppercase">Mandiri • Kreatif • Prestatif</p>
+        </div>
+    </footer>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        // Data Base Laporan PKL
+        const checklistItems = [
+            "Sampul Depan (Sesuai Format Warna & Judul)",
+            "Halaman Judul Resmi",
+            "Lembar Pengesahan (TTD Lengkap Mitra, Guru, Kepsek)",
+            "Surat Pernyataan Keaslian Laporan (Anti-Plagiasi)",
+            "Kata Pengantar",
+            "Daftar Isi & Daftar Gambar/Tabel",
+            "BAB I: Pendahuluan (Latar Belakang, Tujuan, Manfaat, Tempat)",
+            "BAB II: Gambaran Umum tempat PKL (Profil & Visi Misi)",
+            "BAB II: Sarana Prasarana & Sistem Kerja Tempat PKL",
+            "BAB III: Jadwal Kegiatan & Uraian Rinci 7 Pertanyaan",
+            "BAB III: Penjelasan Kompetensi Spesifik (Tari / Karawitan)",
+            "BAB III: Kendala & Solusi (Kendala ➔ Penyebab ➔ Upaya ➔ Hasil)",
+            "BAB IV: Hasil & Kesesuaian Teori vs Lapangan",
+            "BAB IV: Jawaban Lengkap 7 Poin Refleksi Diri Murid",
+            "BAB V: Kesimpulan & Saran (Sekolah, Mitra, Adik Kelas)",
+            "Lampiran: Jurnal Terisi, Foto Ber-caption, Lembar Bimbingan"
+        ];
+
+        const templates = {
+            sampul: `                  LAPORAN PRAKTIK KERJA LAPANGAN (PKL)
+   "PELAKSANAAN KEGIATAN PELATIHAN DAN PERTUNJUKAN TARI SUNDA DI SANGGAR ......"
+
+     Disusun untuk memenuhi salah satu ketentuan pelaksanaan Praktik Kerja Lapangan
+
+                               Disusun oleh:
+                               Nama      : ...................................
+                               NIS/NISN  : ...................................
+                               Kelas     : ...................................
+                               Konsentrasi: Seni Tari Sunda / Seni Karawitan Sunda
+
+
+                            SMK KESENIAN SUBANG
+                    KOMPETENSI KEAHLIAN SENI PERTUNJUKAN
+                          TAHUN PELAJARAN 2026/2027`,
+
+            pengesahan: `                               LEMBAR PENGESAHAN
+
+Laporan Praktik Kerja Lapangan (PKL) ini telah diperiksa dan disahkan sebagai 
+salah satu bentuk pertanggungjawaban murid setelah melaksanakan kegiatan 
+Praktik Kerja Lapangan.
+
+Nama                 : ...............................................................
+NIS/NISN             : ...............................................................
+Kelas                : ...............................................................
+Konsentrasi Keahlian : ...............................................................
+Tempat PKL           : ...............................................................
+Waktu PKL            : ...............................................................
+
+                                                   Subang, ................................ 2026
+
+ Pembimbing Dunia Kerja,                             Guru Pembimbing,
+
+
+ (............................................)      (............................................)
+
+                                   Mengetahui,
+                            Kepala SMK Kesenian Subang
+
+
+
+                            Efi Nurdin Oktafian, S.E.`,
+
+            jurnal: `                               FORMAT JURNAL HARIAN PKL
+
+Nama              : ...............................................................
+Kelas             : ...............................................................
+Tempat PKL        : ...............................................................
+Konsentrasi       : ...............................................................
+
++-----+-----------------+-----------+----------------------+--------------------------+------------------+
+| No. | Hari / Tanggal  |   Waktu   | Uraian Kegiatan      | Kompetensi yang Dilatih  | Paraf Pembimbing |
++-----+-----------------+-----------+----------------------+--------------------------+------------------+
+|  1  | Senin, ... 2026 | 08.00-15.0| Latihan wiraga tari  | Hafalan Koreografi Pentas|       [TTD]      |
+|  2  |                 |           |                      |                          |                  |
++-----+-----------------+-----------+----------------------+--------------------------+------------------+`,
+
+            bimbingan: `                            FORMAT LEMBAR BIMBINGAN LAPORAN
+
+Nama              : ...............................................................
+Guru Pembimbing   : ...............................................................
+
++-----+--------------+----------------------------------+-----------------------------+-------------------+
+| No. |   Tanggal    | Materi / Kegiatan Bimbingan      | Hasil / Catatan Pembimbing  | Paraf Guru        |
++-----+--------------+----------------------------------+-----------------------------+-------------------+
+|  1  | ... Oct 2026 | Bimbingan Draf BAB I - BAB III    | Revisi uraian kendala PKL   |       [TTD]       |
+|  2  |              |                                  |                             |                   |
++-----+--------------+----------------------------------+-----------------------------+-------------------+`
+        };
+
+        let activeTemplateKey = 'sampul';
+
+        // Initialize App
+        document.addEventListener('DOMContentLoaded', () => {
+            initChart();
+            renderChecklist();
+            selectTemplate('sampul');
+            updateScoreCalc();
+        });
+
+        // Navigation Switching
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('.nav-item').forEach(el => {
+                el.classList.remove('tab-active');
+                el.classList.add('text-stone-600');
+            });
+
+            document.getElementById(`tab-${tabId}`).classList.remove('hidden');
+            const navBtn = document.getElementById(`nav-${tabId}`);
+            if (navBtn) {
+                navBtn.classList.add('tab-active');
+                navBtn.classList.remove('text-stone-600');
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobileMenu');
+            menu.classList.toggle('hidden');
+        }
+
+        // Accordion Toggle
+        function toggleAccordion(id) {
+            const content = document.getElementById(id);
+            const icon = document.getElementById(`icon-${id}`);
+            if (content.classList.contains('hidden')) {
+                content.classList.remove('hidden');
+                icon.textContent = '−';
+            } else {
+                content.classList.add('hidden');
+                icon.textContent = '+';
+            }
+        }
+
+        // Toggle Seni Tari vs Karawitan Tab
+        function switchSeniTab(seniType) {
+            const tariSec = document.getElementById('seni-tari');
+            const karawitanSec = document.getElementById('seni-karawitan');
+            const btnTari = document.getElementById('btn-seni-tari');
+            const btnKarawitan = document.getElementById('btn-seni-karawitan');
+
+            if (seniType === 'tari') {
+                tariSec.classList.remove('hidden');
+                karawitanSec.classList.add('hidden');
+                btnTari.className = "px-4 sm:px-6 py-2.5 sm:py-3 rounded-xl font-bold text-xs sm:text-sm bg-brand-600 text-white shadow-md transition-all";
+                btnKarawitan.className = "px-4 sm:px-6 py-2.5 sm:py-3 rounded-xl font-bold text-xs sm:text-sm bg-stone-100 text-stone-700 border border-stone-300 hover:bg-stone-200 transition-all";
+            } else {
+                tariSec.classList.add('hidden');
+                karawitanSec.classList.remove('hidden');
+                btnKarawitan.className = "px-4 sm:px-6 py-2.5 sm:py-3 rounded-xl font-bold text-xs sm:text-sm bg-emerald-700 text-white shadow-md transition-all";
+                btnTari.className = "px-4 sm:px-6 py-2.5 sm:py-3 rounded-xl font-bold text-xs sm:text-sm bg-stone-100 text-stone-700 border border-stone-300 hover:bg-stone-200 transition-all";
+            }
+        }
+
+        // Chart.js Setup
+        function initChart() {
+            const ctx = document.getElementById('evaluationChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: [
+                        'Isi & Keaslian Laporan',
+                        'Sistematika & Penulisan',
+                        'Jurnal & Dokumentasi',
+                        'Refleksi Diri & Presentasi'
+                    ],
+                    datasets: [{
+                        data: [35, 25, 20, 20],
+                        backgroundColor: [
+                            '#9e4629', // Brand Terracotta
+                            '#c59b27', // Sunda Gold
+                            '#2e5a44', // Forest Green
+                            '#4e1c0d'  // Dark Brown
+                        ],
+                        borderWidth: 2,
+                        borderColor: '#ffffff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                font: { size: 10 },
+                                boxWidth: 10,
+                                padding: 8
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return ` ${context.label}: ${context.raw}%`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Checklist Generator & Logic
+        function renderChecklist() {
+            const container = document.getElementById('checklist-container');
+            container.innerHTML = '';
+            checklistItems.forEach((item, idx) => {
+                const div = document.createElement('div');
+                div.className = "flex items-center space-x-2.5 p-2 hover:bg-stone-50 rounded-lg border border-stone-100 active:bg-stone-100";
+                div.innerHTML = `
+                    <input type="checkbox" id="chk-${idx}" onchange="updateChecklistProgress()" class="w-4 h-4 text-brand-600 rounded border-stone-300 focus:ring-brand-500 flex-shrink-0 cursor-pointer">
+                    <label for="chk-${idx}" class="cursor-pointer font-medium select-none text-xs leading-snug">${item}</label>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function updateChecklistProgress() {
+            let checkedCount = 0;
+            checklistItems.forEach((_, idx) => {
+                const chk = document.getElementById(`chk-${idx}`);
+                if (chk && chk.checked) checkedCount++;
+            });
+            const pct = Math.round((checkedCount / checklistItems.length) * 100);
+            const badge = document.getElementById('checklist-progress');
+            badge.textContent = `${checkedCount}/${checklistItems.length} (${pct}%)`;
+            if (pct === 100) {
+                badge.className = "bg-emerald-100 text-emerald-800 font-bold text-[11px] sm:text-xs px-3 py-1 rounded-full self-start sm:self-auto";
+            } else {
+                badge.className = "bg-brand-100 text-brand-800 font-bold text-[11px] sm:text-xs px-3 py-1 rounded-full self-start sm:self-auto";
+            }
+        }
+
+        // Score Simulator Logic
+        function updateScoreCalc() {
+            const vIsi = parseInt(document.getElementById('range-isi').value);
+            const vSistematika = parseInt(document.getElementById('range-sistematika').value);
+            const vJurnal = parseInt(document.getElementById('range-jurnal').value);
+            const vRefleksi = parseInt(document.getElementById('range-refleksi').value);
+
+            document.getElementById('val-isi').textContent = vIsi;
+            document.getElementById('val-sistematika').textContent = vSistematika;
+            document.getElementById('val-jurnal').textContent = vJurnal;
+            document.getElementById('val-refleksi').textContent = vRefleksi;
+
+            const finalScore = (vIsi * 0.35) + (vSistematika * 0.25) + (vJurnal * 0.20) + (vRefleksi * 0.20);
+            document.getElementById('final-score').textContent = finalScore.toFixed(1);
+
+            const statusEl = document.getElementById('score-status');
+            if (finalScore >= 85) {
+                statusEl.textContent = "Sangat Baik (LULUS SANGAT MEMUASKAN)";
+                statusEl.className = "block text-[11px] font-semibold text-emerald-400 mt-1";
+            } else if (finalScore >= 75) {
+                statusEl.textContent = "Baik (LULUS)";
+                statusEl.className = "block text-[11px] font-semibold text-amber-300 mt-1";
+            } else {
+                statusEl.textContent = "Perlu Perbaikan (PERLU REVISI)";
+                statusEl.className = "block text-[11px] font-semibold text-rose-400 mt-1";
+            }
+        }
+
+        // Template Viewer Logic
+        function selectTemplate(key) {
+            activeTemplateKey = key;
+            document.querySelectorAll('.tmpl-btn').forEach(btn => {
+                btn.className = "tmpl-btn px-3 py-2 rounded-lg text-xs font-bold bg-white text-stone-700 border border-stone-300";
+            });
+            const activeBtn = document.getElementById(`tmpl-btn-${key}`);
+            if (activeBtn) {
+                activeBtn.className = "tmpl-btn px-3 py-2 rounded-lg text-xs font-bold bg-brand-600 text-white";
+            }
+            document.getElementById('templateDisplay').textContent = templates[key];
+        }
+
+        function copyCurrentTemplate() {
+            const text = templates[activeTemplateKey];
+            navigator.clipboard.writeText(text).then(() => {
+                alert('Format template berhasil disalin ke clipboard!');
+            });
+        }
+
+        // Global Search Logic
+        const searchDatabase = [
+            { query: "margin", title: "Ketentuan Margin Penulisan", section: "Sistematika", text: "Margin: Kiri 4 cm, Atas 3 cm, Bawah 3 cm, Kanan 3 cm pada kertas A4." },
+            { query: "kertas", title: "Ukuran Kertas", section: "Sistematika", text: "Menggunakan kertas ukuran A4 (210 x 297 mm), font Times New Roman 12pt, Spasi 1.5." },
+            { query: "wiraga", title: "Kompetensi Tari Sunda", section: "Konsentrasi Seni", text: "Meliputi Teknik Gerak, Wiraga, Wirama, Wirasa, Pola lantai, dan Tata Rias Busana." },
+            { query: "waditra", title: "Kompetensi Karawitan Sunda", section: "Konsentrasi Seni", text: "Meliputi Pengenalan Waditra, Pola Tabuhan, Tempo, Dinamika, dan Perawatan waditra." },
+            { query: "refleksi", title: "7 Poin Refleksi Murid BAB IV", section: "Sistematika", text: "Murid wajib menjawab 7 pertanyaan reflektif mengenai pengalaman dan perkembangan diri." },
+            { query: "pengesahan", title: "Lembar Pengesahan", section: "Format Lampiran", text: "Memuat TTD Pembimbing Dunia Kerja, Guru Pembimbing, dan Kepsek (Efi Nurdin Oktafian, S.E.)." }
+        ];
+
+        function handleSearch() {
+            const q = document.getElementById('searchInput').value.toLowerCase().trim();
+            executeSearch(q);
+        }
+
+        function handleSearchMobile() {
+            const q = document.getElementById('mobileSearchInput').value.toLowerCase().trim();
+            executeSearch(q);
+        }
+
+        function executeSearch(q) {
+            const container = document.getElementById('searchResults');
+            const list = document.getElementById('searchList');
+            if (!q) {
+                container.classList.add('hidden');
+                return;
+            }
+
+            const results = searchDatabase.filter(item => 
+                item.query.includes(q) || item.title.toLowerCase().includes(q) || item.text.toLowerCase().includes(q)
+            );
+
+            list.innerHTML = '';
+            if (results.length === 0) {
+                list.innerHTML = `<p class="text-xs text-stone-500 italic">Tidak ditemukan petunjuk spesifik untuk kata kunci "${q}".</p>`;
+            } else {
+                results.forEach(res => {
+                    const div = document.createElement('div');
+                    div.className = "p-2.5 bg-white rounded-lg border border-amber-100 shadow-sm";
+                    div.innerHTML = `
+                        <span class="text-xs font-bold text-brand-600 block">[${res.section}] ${res.title}</span>
+                        <p class="text-xs text-stone-700 mt-0.5">${res.text}</p>
+                    `;
+                    list.appendChild(div);
+                });
+            }
+            container.classList.remove('hidden');
+        }
+
+        function clearSearch() {
+            document.getElementById('searchResults').classList.add('hidden');
+            document.getElementById('searchInput').value = '';
+            document.getElementById('mobileSearchInput').value = '';
+        }
+    </script>
+</body>
+</html>
